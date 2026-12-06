@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Plus, Pencil, ArrowDownUp, Search } from 'lucide-react'
 import { useStore } from '../lib/store.jsx'
 import { useQuery } from '../lib/router.js'
-import { PageHead, Vazio } from '../ui/kit.jsx'
+import { PageHead, Tabs, Vazio } from '../ui/kit.jsx'
 import { precisaRepor, sugestaoCompra, valorEstoque } from '../domain/kpis.js'
 import { brl, int } from '../lib/format.js'
 import { Kpi } from './ativos/comum.jsx'
@@ -20,6 +20,7 @@ const H1 = () => <span className="at-h1" title="Lubrificante grau alimentício N
 export default function Pecas() {
   const { state } = useStore()
   const [q, setQ] = useQuery()
+  const [aba, setAba] = useState('todas')
   const [dlg, setDlg] = useState(null) // { tipo: 'peca' | 'ajuste', peca }
   const fechar = useCallback(() => setDlg(null), [])
   const gestor = state.sessao.papel === 'gestor'
@@ -52,6 +53,10 @@ export default function Pecas() {
       </div>
 
       {repor.length ? (
+        <Tabs rotulo="Estoque" valor={aba} onChange={setAba} itens={[{ id: 'todas', nome: 'Todas' }, { id: 'repor', nome: 'Para repor', n: repor.length }]} />
+      ) : null}
+
+      {aba === 'repor' && repor.length ? (
         <section className="card at-repor" aria-labelledby="h-repor">
           <div className="card-h"><h2 id="h-repor">Para repor <span className="faint num">{repor.length}</span></h2><span className="sub">Sugestão = mínimo × 2 − quantidade</span></div>
           <div className="card-b">
@@ -75,6 +80,7 @@ export default function Pecas() {
         </section>
       ) : null}
 
+      {aba === 'todas' || !repor.length ? <>
       <div className="toolbar">
         <div className="grow at-busca">
           <Search aria-hidden="true" />
@@ -126,6 +132,7 @@ export default function Pecas() {
         </table>
       )}
       {filtrado.length ? <p className="at-total"><span>{temFiltro ? `Total dos ${int(filtrado.length)} itens filtrados` : `Total em estoque, ${int(filtrado.length)} itens`}</span><b className="num">{brl(totalFiltrado)}</b></p> : null}
+      </> : null}
       {dlg?.tipo === 'peca' ? <PecaDialogo peca={dlg.peca} onClose={fechar} /> : null}
       {dlg?.tipo === 'ajuste' ? <AjusteDialogo peca={dlg.peca} onClose={fechar} /> : null}
     </div>

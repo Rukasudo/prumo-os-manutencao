@@ -1,13 +1,14 @@
 // Detalhe da OS: o que o técnico usa ao lado da máquina e o que o auditor lê depois.
 // Pergunta da tela: "o que falta para esta máquina voltar a produzir, e quem fez o quê?"
 import { Printer, OctagonAlert, Lock } from 'lucide-react'
+import { useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import {
   TIPOS, MOTIVOS_ESPERA, STATUS_ABERTOS, CRITICIDADES, numeroOS, nomeSolicitante, ehDoSolicitante, minutosEntre, custoOS, acoesOS,
 } from '../domain/model.js'
 import { prazoOS } from '../domain/kpis.js'
 import { duracao, relativo, dataHora, brl } from '../lib/format.js'
-import { PageHead, StatusPill, Prio, Avatar, Vazio } from '../ui/kit.jsx'
+import { PageHead, StatusPill, Prio, Avatar, Vazio, Tabs } from '../ui/kit.jsx'
 import { Secao, dataHoraCompleta } from './os/comum.jsx'
 import Acoes from './os/Acoes.jsx'
 import Checklist from './os/Checklist.jsx'
@@ -19,16 +20,11 @@ import Assinaturas from './os/Assinaturas.jsx'
 import Historico from './os/Historico.jsx'
 import '../styles/os.css'
 
-const ir = (id) => {
-  const el = document.getElementById(id)
-  el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  el?.querySelector('h2')?.focus({ preventScroll: true })
-}
-
 export default function OrdemDetalhe({ params }) {
   const { state, agora } = useStore()
   const o = state.os.find((x) => x.id === params.id)
   const papel = state.sessao.papel
+  const [aba, setAba] = useState('resumo')
   const voltar = papel === 'solicitante' ? 'Meus chamados' : 'Ordens de serviço'
 
   if (!o) {
@@ -64,9 +60,11 @@ export default function OrdemDetalhe({ params }) {
         : papel === 'tecnico' && o.status === 'solicitada' ? 'Chamado ainda em triagem: o gestor define prioridade e técnico antes da execução.'
           : null
 
-  const secoes = solicitante
-    ? [['sec-resumo', 'Resumo'], ...(libera ? [['sec-liberacao', 'Liberação']] : []), ['sec-fotos', 'Fotos'], ['sec-historico', 'Histórico']]
-    : [['sec-resumo', 'Resumo'], ['sec-checklist', 'Checklist'], ['sec-tempo', 'Tempo'], ['sec-causa', 'Causa e ação'], ['sec-pecas', 'Peças'], ['sec-fotos', 'Fotos'], ['sec-assinaturas', 'Assinaturas'], ...(gestor ? [['sec-custo', 'Custo']] : []), ['sec-historico', 'Histórico']]
+  const abas = (solicitante
+    ? [['resumo', 'Resumo'], ...(libera ? [['liberacao', 'Liberação']] : []), ['fotos', 'Fotos'], ['historico', 'Histórico']]
+    : [['resumo', 'Resumo'], ['checklist', 'Checklist'], ['execucao', 'Execução'], ['fotos', 'Fotos'], ['assinaturas', 'Assinaturas'], ['historico', 'Histórico']]
+  ).map(([id, nome]) => ({ id, nome }))
+  const painel = (id, filhos) => <div className={`os-pane${aba === id ? ' on' : ''}`} role="tabpanel" hidden={aba !== id}>{filhos}</div>
   const temAcoes = acoesOS(o, papel, dono).length > 0 && !leitura
 
   return (
@@ -111,43 +109,47 @@ export default function OrdemDetalhe({ params }) {
 
       {leitura ? null : <Acoes o={o} papel={papel} dono={dono} />}
 
-      <nav className="os-jump" aria-label="Ir para a seção">
-        {secoes.map(([id, nome]) => <button key={id} type="button" onClick={() => ir(id)}>{nome}</button>)}
-      </nav>
+      <Tabs itens={abas} valor={aba} onChange={setAba} rotulo="Seções da OS" />
 
-      <div className="os-grid">
+      <div className={`os-grid${gestor && aba === 'resumo' ? '' : ' os-um'}`}>
         <div className="os-col">
-          <Resumo o={o} ativo={ativo} tecnico={tecnico} podeAtribuir={gestor && !final} />
+          {painel('resumo', <Resumo o={o} ativo={ativo} tecnico={tecnico} podeAtribuir={gestor && !final} />)}
           {solicitante ? (
-            libera ? (
+            libera ? painel('liberacao', (
               <>
                 <Checklist o={o} ativo={ativo} grupos={['higiene']} id="sec-liberacao" titulo="Liberação do equipamento" podeMarcar={() => true} podeAdicionar={false} podeRemover={false} />
                 <Assinaturas o={o} id="sec-assinaturas" mostrar={['solicitante']} pode={() => true} />
               </>
-            ) : null
+            )) : null
           ) : (
             <>
-              <Checklist o={o} ativo={ativo}
-                podeMarcar={(tipo) => executa || (tipo === 'higiene' && libera)}
-                podeAdicionar={executa} podeRemover={gestor && !final} />
-              <Tempo o={o} pode={executa} gestor={gestor} />
-              <CausaAcao o={o} pode={executa} />
-              <PecasOS o={o} pode={executa} verCusto={papel !== 'solicitante'} />
+              {painel('checklist', (
+                <Checklist o={o} ativo={ativo}
+                  podeMarcar={(tipo) => executa || (tipo === 'higiene' && libera)}
+                  podeAdicionar={executa} podeRemover={gestor && !final} />
+              ))}
+              {painel('execucao', (
+                <>
+                  <Tempo o={o} pode={executa} gestor={gestor} />
+                  <CausaAcao o={o} pode={executa} />
+                  <PecasOS o={o} pode={executa} verCusto={papel !== 'solicitante'} />
+                </>
+              ))}
             </>
           )}
-          <Fotos o={o}
-            podeAdicionar={executa || (dono && STATUS_ABERTOS.includes(o.status))}
-            podeRemover={(f) => !final && (gestor || (executa && f.por === state.sessao.nome) || (dono && f.por === state.sessao.nome))} />
-          {solicitante ? null : (
+          {painel('fotos', (
+            <Fotos o={o}
+              podeAdicionar={executa || (dono && STATUS_ABERTOS.includes(o.status))}
+              podeRemover={(f) => !final && (gestor || (executa && f.por === state.sessao.nome) || (dono && f.por === state.sessao.nome))} />
+          ))}
+          {solicitante ? null : painel('assinaturas', (
             <Assinaturas o={o} pode={(q) => (q === 'tecnico'
               ? executa && ['em_execucao', 'em_espera', 'aguardando_liberacao'].includes(o.status)
               : libera)} />
-          )}
+          ))}
+          {painel('historico', <Historico o={o} podeComentar={!final && (!solicitante || dono)} />)}
         </div>
-        <div className="os-col os-lado">
-          {gestor ? <Custo o={o} /> : null}
-          <Historico o={o} podeComentar={!final && (!solicitante || dono)} />
-        </div>
+        {gestor && aba === 'resumo' ? <div className="os-col os-lado"><Custo o={o} /></div> : null}
       </div>
     </div>
   )

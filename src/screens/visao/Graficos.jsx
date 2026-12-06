@@ -57,3 +57,37 @@ export function Ranking({ ranking }) {
     </section>
   )
 }
+
+// Quatro anéis: o quanto da meta de cada indicador foi cumprido nos últimos 30 dias.
+export function Metas({ ind }) {
+  const itens = [
+    ['Disponibilidade', ind.disponibilidade], ['Preventivas no prazo', ind.ppm.taxaNoPrazo],
+    ['Resposta no SLA', ind.slaResposta], ['Horas planejadas', ind.planejada],
+  ]
+  return (
+    <section className="card vg-card" aria-labelledby="vg-metas-h">
+      <div className="card-h"><h2 id="vg-metas-h">Metas · 30 dias</h2></div>
+      <div className="card-b vg-aneis">
+        {itens.map(([nome, v]) => (
+          <div key={nome} className="vg-anel">
+            {v == null ? <span className="vg-vazio">—</span> : <Grafico tipo="ring" dados={{ value: v, label: `${Math.round(v * 100)}%`, size: 96, stroke: 9 }} altura={96} rotulo={`${nome}: ${Math.round(v * 100)}%`} />}
+            <span>{nome}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// OS abertas agora, por situação.
+export function Situacao({ state }) {
+  const ordem = ['solicitada', 'aberta', 'em_execucao', 'em_espera', 'aguardando_liberacao']
+  const nomes = { solicitada: 'Triagem', aberta: 'Abertas', em_execucao: 'Em execução', em_espera: 'Em espera', aguardando_liberacao: 'Aguardando liberação' }
+  const rows = ordem.map((s) => ({ label: nomes[s], value: state.os.filter((o) => o.status === s).length })).filter((r) => r.value)
+  return (
+    <section className="card vg-card" aria-labelledby="vg-sit-h">
+      <div className="card-h"><h2 id="vg-sit-h">OS abertas por situação</h2><a className="sub vg-link" href="#/os">Ver OS</a></div>
+      <div className="card-b">{rows.length ? <BarList rows={rows} format={(v) => String(v)} /> : <p className="vg-vazio">Nenhuma OS aberta.</p>}</div>
+    </section>
+  )
+}

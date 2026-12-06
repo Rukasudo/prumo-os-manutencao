@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Pencil, Printer, PlusCircle } from 'lucide-react'
 import { useStore } from '../lib/store.jsx'
 import { ir } from '../lib/router.js'
-import { PageHead, Vazio, StatusPill, Grafico } from '../ui/kit.jsx'
+import { PageHead, Vazio, StatusPill, Grafico, Tabs } from '../ui/kit.jsx'
 import { CRITICIDADES, TIPOS, STATUS_ABERTOS, numeroOS } from '../domain/model.js'
 import { resumoAtivo, paradaPorMes, horasParada, statusAtivo } from '../domain/kpis.js'
 import { situacaoPlano } from '../domain/preventiva.js'
@@ -35,6 +35,7 @@ export default function AtivoDetalhe({ params }) {
 
 function Detalhe({ ativo, state, agora }) {
   const [editar, setEditar] = useState(false)
+  const [aba, setAba] = useState('historico')
   const [limite, setLimite] = useState(PASSO)
   const fechar = useCallback(() => setEditar(false), [])
   const gestor = state.sessao.papel === 'gestor'
@@ -84,7 +85,8 @@ function Detalhe({ ativo, state, agora }) {
         <Kpi rotulo="Custo de manutenção" valor={brl(r.custo)} detalhe={`${brl(r.maoDeObra)} mão de obra + ${brl(r.pecas)} peças`} />
       </div>
 
-      <div className="grid cols-8-4">
+      <Tabs itens={[{ id: 'historico', nome: 'Histórico' }, { id: 'planos', nome: 'Planos' }, { id: 'cadastro', nome: 'Cadastro' }]} valor={aba} onChange={setAba} rotulo="Seções do ativo" />
+      {aba === 'historico' ? (
         <div className="grid at-col">
           <section className="card" aria-labelledby="h-parada">
             <div className="card-h"><h2 id="h-parada">Horas de parada por mês</h2><span className="sub num">{dec(totalParada, 1)} h em 6 meses</span></div>
@@ -124,20 +126,9 @@ function Detalhe({ ativo, state, agora }) {
             </div>
           </section>
         </div>
-
-        <div className="grid at-col">
-          <section className="card" aria-labelledby="h-qr">
-            <div className="card-h"><h2 id="h-qr">QR code do equipamento</h2></div>
-            <div className="card-b at-qrcard">
-              {svg ? <QrImg svg={svg} rotulo={`QR code que abre a página do ${ativo.tag}`} /> : <div className="at-qrimg at-qrvazio" />}
-              <div className="stack">
-                <p className="muted">Cole no equipamento. Quem escanear abre chamado ou vê o histórico, também sem internet.</p>
-                <a className="mono at-link at-quebra" href={`#/a/${encodeURIComponent(ativo.tag)}`}>#/a/{ativo.tag}</a>
-              </div>
-              <button type="button" className="btn block at-qrbtn" onClick={imprimirEtiqueta} disabled={!svg}><Printer aria-hidden="true" />Imprimir etiqueta A6</button>
-            </div>
-          </section>
-
+      ) : null}
+      {aba === 'planos' ? (
+        <div className="grid at-col at-um">
           <section className="card" aria-labelledby="h-planos">
             <div className="card-h"><h2 id="h-planos">Planos preventivos</h2><a className="at-link sub" href="#/preventivas">Preventivas</a></div>
             <div className="card-b">
@@ -151,6 +142,22 @@ function Detalhe({ ativo, state, agora }) {
                   ))}
                 </ul>
               )}
+            </div>
+          </section>
+
+        </div>
+      ) : null}
+      {aba === 'cadastro' ? (
+        <div className="grid at-col at-um">
+          <section className="card" aria-labelledby="h-qr">
+            <div className="card-h"><h2 id="h-qr">QR code do equipamento</h2></div>
+            <div className="card-b at-qrcard">
+              {svg ? <QrImg svg={svg} rotulo={`QR code que abre a página do ${ativo.tag}`} /> : <div className="at-qrimg at-qrvazio" />}
+              <div className="stack">
+                <p className="muted">Cole no equipamento. Quem escanear abre chamado ou vê o histórico, também sem internet.</p>
+                <a className="mono at-link at-quebra" href={`#/a/${encodeURIComponent(ativo.tag)}`}>#/a/{ativo.tag}</a>
+              </div>
+              <button type="button" className="btn block at-qrbtn" onClick={imprimirEtiqueta} disabled={!svg}><Printer aria-hidden="true" />Imprimir etiqueta A6</button>
             </div>
           </section>
 
@@ -189,7 +196,7 @@ function Detalhe({ ativo, state, agora }) {
             </section>
           ) : null}
         </div>
-      </div>
+      ) : null}
 
       {svg ? <Etiqueta ativo={ativo} setor={setor} svg={svg} empresa={`${state.meta.empresa} · ${state.meta.planta}`} /> : null}
       {editar ? <AtivoDialogo ativo={ativo} onClose={fechar} /> : null}

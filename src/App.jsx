@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { LayoutDashboard, ClipboardList, Boxes, CalendarClock, Package, Users, Settings, Plug, Wrench, PlusCircle, Menu, Search, Inbox, X, Bell, Camera } from 'lucide-react'
+import { LayoutDashboard, ClipboardList, Boxes, CalendarClock, Package, Users, Settings, Plug, Wrench, PlusCircle, Menu, Search, Inbox, X, Bell, Camera, OctagonAlert, AlarmClock, ClipboardCheck } from 'lucide-react'
 import { useStore, useGravacao } from './lib/store.jsx'
 import { avisos as calcAvisos } from './domain/avisos.js'
 import { reduzirImagem } from './lib/imagem.js'
@@ -133,6 +133,8 @@ function Perfil({ fechar }) {
   )
 }
 
+const ICONE_AVISO = { parada: OctagonAlert, minhas: Wrench, liberar: ClipboardCheck, triagem: Inbox, atrasadas: AlarmClock, vencidas: CalendarClock, pecas: Package }
+
 function Sino() {
   const { state, agora } = useStore()
   const [aberto, setAberto] = useState(false)
@@ -152,9 +154,10 @@ function Sino() {
       </button>
       {aberto ? (
         <div className="bell-pop" role="dialog" aria-label="Notificações">
-          {lista.length === 0 ? <p className="bell-vazio">Tudo em dia.</p> : lista.map((a) => (
-            <a key={a.id} href={`#${a.href}`} onClick={() => setAberto(false)}><i className={`dot ${a.tom}`} />{a.texto}</a>
-          ))}
+          {lista.length === 0 ? <p className="bell-vazio">Tudo em dia.</p> : lista.map((a) => {
+            const Ic = ICONE_AVISO[a.ic] || Bell
+            return <a key={a.id} href={`#${a.href}`} className={a.tom} onClick={() => setAberto(false)}><Ic aria-hidden="true" />{a.texto}</a>
+          })}
         </div>
       ) : null}
     </div>

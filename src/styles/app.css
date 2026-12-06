@@ -269,3 +269,16 @@ img.avatar { border-radius: 50%; width: 32px; height: 32px; } img.avatar.sm { wi
 .bell-pop a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; font-size: 13px; color: var(--ink); }
 .bell-pop a:hover { background: var(--frame); }
 .bell-vazio { margin: 0; padding: 12px; color: var(--muted); font-size: 13px; }
+
+/* Tom: verde-petróleo mais vivo, menu com ícones coloridos, sino com ícones por tipo */
+:root { --frame: #e4eeea; --accent: #0a7a62; --accent-soft: #d7efe7; --active: #d3e8e0; }
+.app { background: linear-gradient(160deg, #e4eeea 0%, #dce9ee 100%); }
+.nav a svg { width: 18px; height: 18px; }
+.nav a[aria-current='page'] { background: var(--accent-soft); color: var(--accent-ink); }
+.nav a[aria-current='page'] svg { color: var(--accent); stroke-width: 2; }
+.nav .count { background: var(--accent); color: #fff; border-color: transparent; }
+.btn.primary { background: var(--accent); border-color: var(--accent); }
+.btn.primary:hover { background: var(--accent-ink); }
+.kpis .kpi { transition: background .15s; } .kpis .kpi:hover { background: var(--raised); }
+.bell-pop a svg { width: 17px; height: 17px; flex: none; }
+.bell-pop a.neg svg { color: var(--negative); } .bell-pop a.warn svg { color: #b4690e; } .bell-pop a.info svg { color: var(--accent); }

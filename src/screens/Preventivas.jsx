@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Plus, Pencil } from 'lucide-react'
 import { useStore, novoId } from '../lib/store.jsx'
-import { PageHead, Vazio } from '../ui/kit.jsx'
+import { PageHead, Vazio, Tabs } from '../ui/kit.jsx'
 import { numeroOS } from '../domain/model.js'
 import { indicadores } from '../domain/kpis.js'
 import { situacaoPlano, osAbertaDoPlano, gerarPreventivaDoPlano } from '../domain/preventiva.js'
@@ -19,6 +19,7 @@ const GRUPOS = [
 
 export default function Preventivas() {
   const { state, act, agora, avisar } = useStore()
+  const [grupo, setGrupo] = useState(null)
   const [dlg, setDlg] = useState(null) // { plano } ou { plano: null } para novo
   const fechar = useCallback(() => setDlg(null), [])
   const gerados = useRef(new Set()) // evita OS duplicada num clique duplo antes de o estado voltar
@@ -31,6 +32,7 @@ export default function Preventivas() {
   })).sort((a, b) => a.s.venc - b.s.venc), [state, agora, antecedencia])
   const comTecnico = state.planos.some((p) => p.tecnicoId) // coluna vazia em todas as linhas não aparece
   const conta = (chave) => linhas.filter((l) => l.s.chave === chave).length
+  const grupoAtivo = grupo || (conta('vencido') ? 'vencido' : conta('proximo') ? 'proximo' : 'em_dia')
   const tec = (id) => state.tecnicos.find((t) => t.id === id)?.nome
 
   function gerar(p) {
@@ -57,7 +59,12 @@ export default function Preventivas() {
 
       {linhas.length === 0 ? <Vazio titulo="Nenhum plano preventivo">{gestor ? 'Crie o primeiro em Novo plano.' : 'O gestor ainda não cadastrou planos.'}</Vazio> : null}
 
-      {GRUPOS.map(([chave, nome]) => {
+      {linhas.length ? (
+        <Tabs rotulo="Situação dos planos" valor={grupoAtivo} onChange={setGrupo}
+          itens={GRUPOS.filter(([c]) => linhas.some((l) => l.s.chave === c)).map(([c, nome]) => ({ id: c, nome: c === 'proximo' ? `Próximos ${antecedencia} dias` : nome, n: conta(c) }))} />
+      ) : null}
+
+      {GRUPOS.filter(([c]) => c === grupoAtivo).map(([chave, nome]) => {
         const g = linhas.filter((l) => l.s.chave === chave)
         if (!g.length) return null
         const titulo = chave === 'proximo' ? `Próximos ${antecedencia} dias` : nome

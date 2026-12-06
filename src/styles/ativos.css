@@ -132,3 +132,4 @@
 }
 .at-qrbtn { grid-column: 1 / -1; }
 .at-fieldset > .btn { justify-self: start; }
+.at-um { max-width: 860px; }

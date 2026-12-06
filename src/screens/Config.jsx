@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Download, Upload, FileSpreadsheet, RotateCcw } from 'lucide-react'
 import { version } from '../../package.json'
 import { useStore } from '../lib/store.jsx'
-import { PageHead, Dialogo, Pendencias, Vazio } from '../ui/kit.jsx'
+import { PageHead, Dialogo, Pendencias, Vazio, Tabs } from '../ui/kit.jsx'
 import { PRIORIDADES, SLA_PADRAO } from '../domain/model.js'
 import { VERSAO_DADOS } from '../domain/reducer.js'
 import { baixar, osParaCsv, validaBackup, tamanhoKB, contaFotos } from '../lib/exportar.js'
@@ -256,19 +256,15 @@ export default function Config() {
       </div>
     )
   }
+  const [aba, setAba] = useState('sla')
   return (
     <div className="page">
-      <PageHead titulo="Configurações" sub={`${state.meta.empresa} · ${state.meta.planta}`} />
-      <Secao titulo="Prazos por prioridade (SLA)" desc="Definem quando uma OS fica atrasada na fila e na visão geral, e a taxa de resposta no prazo.">
-        <Sla />
-      </Secao>
-      <Secao titulo="Custos e capacidade" desc="Valores usados no custo das OS, na disponibilidade, no MTBF, no backlog e na geração das preventivas.">
-        <Parametros />
-      </Secao>
-      <Secao titulo="Dados" desc="Backup, planilha e restauração. Tudo fica neste aparelho.">
-        <Dados />
-      </Secao>
-      <Sobre />
+      <PageHead titulo="Configurações" />
+      <Tabs itens={[{ id: 'sla', nome: 'Prazos (SLA)' }, { id: 'custos', nome: 'Custos' }, { id: 'dados', nome: 'Dados' }, { id: 'sobre', nome: 'Sobre' }]} valor={aba} onChange={setAba} rotulo="Configurações" />
+      {aba === 'sla' ? <Secao titulo="Prazos por prioridade" desc="Quando uma OS passa a contar como atrasada."><Sla /></Secao> : null}
+      {aba === 'custos' ? <Secao titulo="Custos e capacidade" desc="Base do custo das OS, da disponibilidade e das preventivas."><Parametros /></Secao> : null}
+      {aba === 'dados' ? <Secao titulo="Dados" desc="Backup e restauração. Tudo fica neste aparelho."><Dados /></Secao> : null}
+      {aba === 'sobre' ? <Sobre /> : null}
     </div>
   )
 }

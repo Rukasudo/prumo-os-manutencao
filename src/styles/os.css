@@ -212,3 +212,9 @@
   .os-page .os-tl-c { background: none; padding: 0; }
   .os-page .os-vazio { border: 0; padding: 0; }
 }
+
+/* Detalhe em abas: só a aba ativa aparece na tela; a impressão mostra tudo. */
+.os-pane { display: grid; gap: var(--gap); }
+.os-pane[hidden] { display: none; }
+.os-grid.os-um { grid-template-columns: minmax(0, 1fr); max-width: 860px; }
+@media print { .os-pane[hidden] { display: grid !important; } .os-page .tabs { display: none !important; } }
