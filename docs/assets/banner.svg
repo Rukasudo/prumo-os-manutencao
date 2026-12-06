@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Prumo — ordens de serviço de manutenção">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2620"/><stop offset="1" stop-color="#0f3a30"/></linearGradient>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern>
+  </defs>
+  <rect width="1200" height="300" fill="url(#bg)"/><rect width="1200" height="300" fill="url(#g)"/>
+  <g transform="translate(90 70)"><rect width="160" height="160" rx="44" fill="#0f2f28" stroke="#4ade80" stroke-opacity=".35" stroke-width="2"/>
+    <path d="M55 105V40h28a22 22 0 0 1 0 44H55" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55" cy="125" r="11.5" fill="#4ade80"/></g>
+  <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+    <text x="300" y="150" font-size="84" font-weight="700" fill="#fff" letter-spacing="-2">Prumo</text>
+    <text x="304" y="200" font-size="28" fill="#a7d9c8">Ordens de serviço de manutenção para fábricas de alimentos</text>
+    <g font-size="18" fill="#4ade80" font-weight="600"><text x="304" y="244">LOTO  ·  Higiene  ·  MTTR/MTBF  ·  Preventivas  ·  SAP PM  ·  100% offline</text></g>
+  </g>
+</svg>
