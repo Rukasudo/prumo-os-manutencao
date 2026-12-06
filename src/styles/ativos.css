@@ -1,0 +1,134 @@
+/* Ativos, QR, preventivas e peças. Tudo prefixado com at- (o CSS do app é um arquivo só no build). */
+
+/* ---------- Tabelas: largura fixa para o nome cortar com reticências em vez de empurrar a página ---------- */
+.at-tabela { table-layout: fixed; }
+.at-tabela td { overflow: hidden; }
+.at-estatica tbody tr { cursor: default; }
+.at-estatica tbody tr:hover td { background: none; }
+.at-c-tag { width: 92px; } .at-c-setor { width: 170px; } .at-c-crit { width: 56px; } .at-c-status { width: 150px; }
+.at-c-n { width: 96px; } .at-c-disp { width: 112px; }
+.at-c-os { width: 84px; } .at-c-st { width: 170px; } .at-c-data { width: 96px; } .at-c-h { width: 96px; } .at-c-custo { width: 110px; }
+.at-c-per { width: 150px; } .at-c-ult { width: 116px; } .at-c-venc { width: 140px; } .at-c-tec { width: 150px; } .at-c-acao { width: 176px; }
+.t .two .at-ink { color: var(--text); font-size: 14px; }
+.at-c-cod { width: 96px; } .at-c-local { width: 120px; } .at-c-q { width: 112px; } .at-c-val { width: 132px; } .at-c-acao2 { width: 84px; }
+/* .t .two span pinta tudo de cinza; selo, vencimento e link mantêm a própria cor */
+.t .two .pill.warning { color: var(--pill-warning-ink); }
+.t .two .pill.negative { color: var(--pill-negative-ink); }
+.t .two .at-link { color: var(--accent); }
+.t .two .at-venc.vencido { color: var(--negative); }
+.t .two .at-venc.proximo { color: var(--warning); }
+.at-ellip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-so-sm { display: none; }
+.at-acoes { text-align: right; white-space: nowrap; }
+.at-acoes .btn + .btn { margin-left: 4px; }
+.at-status { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 13px; }
+.at-crit { font-weight: 500; font-variant-numeric: tabular-nums; }
+.at-h1 { display: inline-block; font: 500 11px/16px var(--mono); padding: 0 5px; border: 1px solid var(--control); border-radius: 4px; color: var(--muted); margin-right: 6px; flex: none; }
+.at-selos { display: flex !important; align-items: center; gap: 6px; }
+.at-selos:empty { display: none !important; }
+.at-forte { font-weight: 600; }
+.at-total { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0 0; font-size: 14px; color: var(--muted); }
+.at-total b { color: var(--text); font-weight: 600; }
+.at-nota { margin-top: 16px; font-size: 12px; color: var(--muted); max-width: 90ch; }
+.at-nota b { color: var(--text); font-weight: 500; }
+.at-busca { position: relative; max-width: 320px; }
+.at-busca svg { position: absolute; left: 10px; top: 50%; margin-top: -8px; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.at-busca .input { padding-left: 34px; max-width: none; }
+.at-link { color: var(--accent); }
+.at-link:hover { text-decoration: underline; }
+.at-mt { margin-top: 12px; }
+.at-quebra { overflow-wrap: anywhere; }
+
+/* ---------- Detalhe do ativo ---------- */
+.at-h1-tag { font-size: 18px; font-weight: 500; color: var(--muted); margin-right: 4px; }
+.at-sub { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.kpis.at-kpis-5 { --cols: 5; }
+.kpis.at-kpis-3 { --cols: 3; }
+.at-col { align-content: start; }
+.at-qrcard { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; }
+.at-qrimg { width: 132px; height: 132px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: #fff; }
+.at-qrimg svg { display: block; width: 100%; height: 100%; }
+.at-qrvazio { background: var(--raised); }
+.at-ul { margin: 0; padding: 0; list-style: none; }
+.at-plano { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.at-plano .two { display: grid; gap: 1px; min-width: 0; }
+.at-plano .two b { font-weight: 500; }
+.at-plano .two span { font-size: 12px; }
+.at-venc { font-size: 13px; white-space: nowrap; color: var(--muted); }
+.at-venc.vencido { color: var(--negative); font-weight: 500; }
+.at-venc.proximo { color: var(--warning); }
+.at-dl { grid-template-columns: 110px minmax(0, 1fr); }
+
+/* ---------- Preventivas ---------- */
+.at-grupo { margin-bottom: 28px; }
+.at-h2 { font-size: var(--fs-section); font-weight: 600; line-height: 22px; margin-bottom: 8px; }
+.at-h2 .faint, .card-h h2 .faint { font-weight: 400; margin-left: 4px; }
+.at-link-os { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+.at-repor { margin-bottom: var(--gap); }
+
+/* ---------- Formulários dos diálogos ---------- */
+.at-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.at-form > .at-span, .at-form > .field:last-child:has(textarea) { grid-column: 1 / -1; }
+.at-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px; }
+.at-fieldset legend { padding: 0; margin-bottom: 8px; }
+.at-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 16px; }
+.at-checks .check { min-height: 32px; }
+.at-tarefas { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.at-tarefas li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.at-erro { font-size: 12px; color: var(--negative); }
+
+/* ---------- Página do QR (celular primeiro, letras grandes) ---------- */
+.at-qr { max-width: 560px; margin: 0 auto; }
+.at-qr-tag { font-size: 20px; font-weight: 500; color: var(--muted); margin: 8px 0 2px; }
+.at-qr-nome { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; }
+.at-qr-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 8px; font-size: 15px; }
+.at-qr-meta .at-status { font-size: 15px; font-weight: 500; }
+.at-qr-botoes { display: grid; gap: 12px; margin: 24px 0 28px; }
+.at-qr-botoes .btn { height: 60px; min-height: 60px; font-size: 17px; border-radius: 10px; }
+.at-qr-botoes .btn svg { width: 20px; height: 20px; }
+.at-qr-h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+.at-qr section + section { margin-top: 24px; }
+.at-qr-lista { margin: 0; padding: 0; list-style: none; }
+.at-qr-os { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.at-qr-os .two { display: grid; gap: 2px; min-width: 0; }
+.at-qr-os .two b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-qr-os .two > span { font-size: 13px; color: var(--muted); }
+.at-qr-vazio { padding: 12px 0; color: var(--muted); border-bottom: 1px solid var(--rule); }
+
+/* ---------- Tablet e telefone ---------- */
+@media (max-width: 1100px) {
+  .kpis.at-kpis-5 .kpi:last-child:nth-child(odd), .kpis.at-kpis-3 .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+}
+@media (max-width: 860px) {
+  .at-so-sm { display: inline; }
+  .at-page .btn.sm { min-height: 40px; min-width: 40px; }
+  .at-page .toolbar .select { flex: 1 1 0; min-width: 0; width: auto; }
+  .toolbar .at-busca { max-width: none; flex: 1 1 100%; }
+  .at-tabela td { height: 56px; }
+  .at-c-tag { width: 78px; } .at-c-status { width: 124px; } .at-c-os { width: 76px; } .at-c-st { width: 132px; }
+  .at-c-acao { width: 136px; } .at-c-cod { width: 84px; } .at-c-q { width: 84px; } .at-c-acao2 { width: 92px; }
+  .at-h1-tag { display: block; font-size: 15px; }
+  .at-qrcard { grid-template-columns: 112px minmax(0, 1fr); }
+  .at-qrimg { width: 112px; height: 112px; }
+  .at-form { grid-template-columns: 1fr; }
+  .at-qr-nome { font-size: 24px; line-height: 30px; }
+}
+
+/* ---------- Etiqueta para impressão (A6): só ela sai no papel ---------- */
+.at-etiqueta { display: none; }
+@page etiqueta { size: 105mm 148mm; margin: 8mm; }
+@media print {
+  body.at-imprimindo > :not(.at-etiqueta) { display: none !important; }
+  body.at-imprimindo > .at-etiqueta {
+    page: etiqueta; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3mm;
+    width: 89mm; padding: 4mm; border: 0.3mm solid #131715; border-radius: 3mm; color: #131715; font-family: var(--font);
+  }
+  .at-etq-qr { width: 62mm; height: 62mm; }
+  .at-etq-qr svg { width: 100%; height: 100%; display: block; }
+  .at-etq-tag { font: 600 26pt/1.1 var(--mono); letter-spacing: 0.02em; }
+  .at-etq-nome { font-size: 13pt; font-weight: 600; line-height: 1.25; }
+  .at-etq-meta { font-size: 10pt; }
+  .at-etq-rodape { font-size: 8.5pt; color: #3a423e; border-top: 0.2mm solid #9aa39e; padding-top: 2mm; width: 100%; }
+}
+.at-qrbtn { grid-column: 1 / -1; }
+.at-fieldset > .btn { justify-self: start; }
