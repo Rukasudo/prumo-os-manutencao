@@ -134,6 +134,7 @@ function Perfil({ fechar }) {
         {papel === 'tecnico' ? (
           <Campo rotulo="Técnico" htmlFor="pf-tec">{(id) => <select id={id} className="select" value={tec} onChange={(e) => { setTec(e.target.value); setNome(state.tecnicos.find((x) => x.id === e.target.value)?.nome || nome) }}>{state.tecnicos.filter((t) => t.ativo !== false).map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}</select>}</Campo>
         ) : null}
+        {s.papel === 'gestor' ? <a className="btn sm" href="#/config" onClick={fechar}>Abrir configurações</a> : null}
         {travado && trocaPerfil ? (
           <Campo rotulo="PIN do gestor" htmlFor="pf-pin" erro={erro}>{(id) => <input id={id} className="input" type="password" inputMode="numeric" autoComplete="off" maxLength={8} value={pin} onChange={(e) => { setPin(e.target.value); setErro('') }} />}</Campo>
         ) : null}
@@ -194,7 +195,7 @@ function Avisos() {
   return <div className="toasts" aria-live="polite">{avisos.map((a) => <div key={a.id} className={`toast ${a.tipo === 'erro' ? 'erro' : ''}`}>{a.texto}</div>)}</div>
 }
 
-function BottomNav({ papel, cont }) {
+function BottomNav({ papel, cont, abrirMenu }) {
   const { path } = useRota()
   const itens = {
     gestor: [['/', 'Visão', LayoutDashboard], ['/os', 'OS', ClipboardList, 'triagem'], ['/ativos', 'Ativos', Boxes], ['/preventivas', 'Preventivas', CalendarClock]],
@@ -202,8 +203,9 @@ function BottomNav({ papel, cont }) {
     solicitante: [['/os/nova', 'Abrir', PlusCircle], ['/os', 'Chamados', Inbox], ['/ativos', 'Equip.', Boxes]],
   }[papel]
   return (
-    <nav className="bottomnav" style={{ '--n': itens.length }} aria-label="Navegação">
+    <nav className="bottomnav" style={{ '--n': itens.length + 1 }} aria-label="Navegação">
       {itens.map(([p, nome, Ic, n]) => <a key={p} href={`#${p}`} aria-current={(p === '/' ? path === '/' : path === p || (p !== '/os/nova' && path.startsWith(p + '/'))) ? 'page' : undefined}><Ic aria-hidden="true" />{nome}{n && cont[n] ? ` (${cont[n]})` : ''}</a>)}
+      <button type="button" onClick={abrirMenu} aria-label="Abrir menu completo"><Menu aria-hidden="true" />Menu</button>
     </nav>
   )
 }
@@ -237,7 +239,7 @@ export default function App() {
           {Tela ? <Tela params={achada[0]} /> : <div className="page"><h1>Página não encontrada</h1><p className="muted" style={{ marginTop: 8 }}><a href="#/" style={{ textDecoration: 'underline' }}>Voltar ao início</a></p></div>}
         </Suspense>
       </main>
-      <BottomNav papel={papel} cont={cont} />
+      <BottomNav papel={papel} cont={cont} abrirMenu={() => setMenu(true)} />
       <Avisos />
     </div>
   )

@@ -233,8 +233,8 @@ table.t { width: 100%; border-collapse: collapse; }
   .cols-2 { grid-template-columns: 1fr; }
   .dl { grid-template-columns: 1fr; gap: 2px 0; } .dl dd { margin-bottom: 8px; }
   .bottomnav { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); z-index: 30; }
-  .bottomnav a { display: grid; justify-items: center; gap: 2px; padding: 8px 4px 6px; font-size: 11px; color: var(--muted); min-height: 52px; position: relative; }
-  .bottomnav a svg { width: 20px; height: 20px; stroke-width: 1.6; }
+  .bottomnav a, .bottomnav button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px 6px; font-size: 11px; color: var(--muted); min-height: 52px; position: relative; }
+  .bottomnav a svg, .bottomnav button svg { width: 20px; height: 20px; stroke-width: 1.6; }
   .bottomnav a[aria-current='page'] { color: var(--text); font-weight: 500; }
   .bottomnav a[aria-current='page']::before { content: ''; position: absolute; top: 0; left: 25%; right: 25%; height: 2px; background: var(--text); }
   .btn { min-height: 40px; } .btn.sm { min-height: 32px; }
@@ -282,3 +282,4 @@ img.avatar { border-radius: 50%; width: 32px; height: 32px; } img.avatar.sm { wi
 .kpis .kpi { transition: background .15s; } .kpis .kpi:hover { background: var(--raised); }
 .bell-pop a svg { width: 17px; height: 17px; flex: none; }
 .bell-pop a.neg svg { color: var(--negative); } .bell-pop a.warn svg { color: #b4690e; } .bell-pop a.info svg { color: var(--accent); }
+@media (max-width: 860px) { .bottomnav button { border: 0; background: none; font: inherit; font-size: 11px; cursor: pointer; } }
