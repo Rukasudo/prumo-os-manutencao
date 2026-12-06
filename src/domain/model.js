@@ -75,13 +75,6 @@ export const STATUS_ATIVO = {
   manutencao: 'Em manutenção',
 }
 
-// Tipos de item de checklist. "seguranca" e "higiene" bloqueiam a conclusão enquanto não forem marcados.
-export const TIPOS_CHECK = {
-  seguranca: 'Segurança',
-  tarefa: 'Tarefa',
-  higiene: 'Higiene e liberação',
-}
-
 export const CHECK_SEGURANCA_PADRAO = [
   'Energia bloqueada e etiquetada (LOTO) antes de intervir',
   'Ausência de tensão / pressão residual confirmada',

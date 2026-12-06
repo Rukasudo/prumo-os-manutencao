@@ -3,6 +3,7 @@ import { LayoutDashboard, ClipboardList, Boxes, CalendarClock, Package, Users, S
 import { useStore, useGravacao } from './lib/store.jsx'
 import { avisos as calcAvisos } from './domain/avisos.js'
 import { reduzirImagem } from './lib/imagem.js'
+import { hashPin } from './lib/pin.js'
 import { useRota, casa, ir } from './lib/router.js'
 import { PAPEIS } from './domain/model.js'
 import { Marca, Avatar, Dialogo, Campo } from './ui/kit.jsx'
@@ -105,8 +106,13 @@ function Perfil({ fechar }) {
   const [foto, setFoto] = useState(s.foto || null)
   const [papel, setPapel] = useState(s.papel)
   const [tec, setTec] = useState(s.tecnicoId || state.tecnicos[0]?.id)
+  const [pin, setPin] = useState('')
+  const [erro, setErro] = useState('')
+  const travado = !!state.config.pinHash
+  const trocaPerfil = papel !== s.papel || (papel === 'tecnico' && tec !== s.tecnicoId)
   const nomes = { gestor: 'Marina Alves', tecnico: state.tecnicos.find((x) => x.id === tec)?.nome, solicitante: 'Bruno Teixeira' }
-  const salvar = () => {
+  const salvar = async () => {
+    if (travado && trocaPerfil && (await hashPin(pin)) !== state.config.pinHash) return setErro('PIN incorreto.')
     const mudouPapel = papel !== s.papel
     act('sessao/set', { patch: { nome: nome.trim() || s.nome, cargo: cargo.trim(), foto, papel, tecnicoId: papel === 'tecnico' ? tec : null } })
     if (mudouPapel) ir(INICIO[papel])
@@ -120,13 +126,16 @@ function Perfil({ fechar }) {
           <label className="btn sm"><Camera aria-hidden="true" />Foto<input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) setFoto(await reduzirImagem(f, 160, 0.8).catch(() => foto)) }} /></label>
           {foto ? <button className="btn ghost sm" onClick={() => setFoto(null)}>Remover</button> : null}
         </div>
-        <Campo rotulo="Nome" htmlFor="pf-nome">{(id) => <input id={id} className="input" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} />}</Campo>
+        <Campo rotulo="Nome" htmlFor="pf-nome">{(id) => <input id={id} className="input" disabled={travado && s.papel !== 'gestor'} value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} />}</Campo>
         <Campo rotulo="Cargo" htmlFor="pf-cargo">{(id) => <input id={id} className="input" value={cargo} onChange={(e) => setCargo(e.target.value)} maxLength={60} placeholder={PAPEIS[papel].curto} />}</Campo>
         <Campo rotulo="Ver o sistema como" htmlFor="pf-papel" dica="Demonstração: troca o que cada perfil enxerga.">
           {(id) => <select id={id} className="select" value={papel} onChange={(e) => { setPapel(e.target.value); setNome(nomes[e.target.value] || nome) }}>{Object.entries(PAPEIS).map(([k, v]) => <option key={k} value={k}>{v.nome}</option>)}</select>}
         </Campo>
         {papel === 'tecnico' ? (
           <Campo rotulo="Técnico" htmlFor="pf-tec">{(id) => <select id={id} className="select" value={tec} onChange={(e) => { setTec(e.target.value); setNome(state.tecnicos.find((x) => x.id === e.target.value)?.nome || nome) }}>{state.tecnicos.filter((t) => t.ativo !== false).map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}</select>}</Campo>
+        ) : null}
+        {travado && trocaPerfil ? (
+          <Campo rotulo="PIN do gestor" htmlFor="pf-pin" erro={erro}>{(id) => <input id={id} className="input" type="password" inputMode="numeric" autoComplete="off" maxLength={8} value={pin} onChange={(e) => { setPin(e.target.value); setErro('') }} />}</Campo>
         ) : null}
       </div>
     </Dialogo>

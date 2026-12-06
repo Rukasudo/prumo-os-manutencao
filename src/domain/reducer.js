@@ -117,7 +117,12 @@ export function reduce(s, a) {
       }
       // Preventiva concluída zera o relógio do plano.
       if (a.para === 'concluida' && o.planoId) {
-        ns = { ...ns, planos: ns.planos.map((p) => (p.id === o.planoId ? { ...p, ultimaExecucao: a.agora } : p)) }
+        const anterior = ns.planos.find((p) => p.id === o.planoId)?.ultimaExecucao ?? null
+        ns = { ...ns, planos: ns.planos.map((p) => (p.id === o.planoId ? { ...p, ultimaExecucao: a.agora } : p)), os: ns.os.map((x) => (x.id === o.id ? { ...x, execAnteriorPlano: anterior } : x)) }
+      }
+      // Reabrir uma preventiva já concluída devolve ao plano a data da execução anterior.
+      if (a.para === 'em_execucao' && o0.status === 'concluida' && o.planoId && o.execAnteriorPlano) {
+        ns = { ...ns, planos: ns.planos.map((p) => (p.id === o.planoId ? { ...p, ultimaExecucao: o.execAnteriorPlano } : p)) }
       }
       return ns
     }
@@ -130,7 +135,7 @@ export function reduce(s, a) {
     case 'os/addCheck':
       return mapOS(s, a.id, (o) => ({ ...o, checklist: [...o.checklist, { id: a.uid, texto: a.texto.trim(), tipo: a.tipo || 'tarefa', feito: false }] }))
     case 'os/removeCheck':
-      return mapOS(s, a.id, (o) => ({ ...o, checklist: o.checklist.filter((c) => c.id !== a.itemId) }))
+      return mapOS(s, a.id, (o) => ({ ...o, checklist: o.checklist.filter((c) => c.id !== a.itemId), historico: [...o.historico, evento(s, a, 'Item removido do checklist', o.checklist.find((c) => c.id === a.itemId)?.texto)] }))
     case 'os/apontar': {
       const o0 = s.os.find((x) => x.id === a.id)
       if (!o0) return s
@@ -146,12 +151,12 @@ export function reduce(s, a) {
         if (!(Date.parse(a.fim) > Date.parse(a.inicio))) return s
         return mapOS(s, a.id, (o) => ({ ...o, apontamentos: [...o.apontamentos, { id: a.uid, tecnicoId: a.tecnicoId || o.tecnicoId, inicio: a.inicio, fim: a.fim, manual: true }], historico: [...o.historico, evento(s, a, 'Tempo lançado manualmente')] }))
       }
-      if (a.acao === 'remover') return mapOS(s, a.id, (o) => ({ ...o, apontamentos: o.apontamentos.filter((p) => p.id !== a.apId) }))
+      if (a.acao === 'remover') return mapOS(s, a.id, (o) => ({ ...o, apontamentos: o.apontamentos.filter((p) => p.id !== a.apId), historico: [...o.historico, evento(s, a, 'Apontamento removido')] }))
       return s
     }
     case 'os/peca/usar': {
       const p = s.pecas.find((x) => x.id === a.pecaId)
-      if (!p || !(a.qtd > 0) || p.qtd < a.qtd) return s
+      if (!p || !(a.qtd > 0) || p.qtd < a.qtd || !s.os.some((x) => x.id === a.id)) return s
       const ns = { ...s, pecas: s.pecas.map((x) => (x.id === p.id ? { ...x, qtd: +(x.qtd - a.qtd).toFixed(3) } : x)) }
       return mapOS(ns, a.id, (o) => {
         const ja = o.pecasUsadas.find((u) => u.pecaId === p.id)
@@ -169,7 +174,7 @@ export function reduce(s, a) {
     case 'os/foto/add':
       return mapOS(s, a.id, (o) => ({ ...o, fotos: [...o.fotos, { id: a.uid, dataUrl: a.dataUrl, legenda: a.legenda || '', em: a.agora, por: por(s) }] }))
     case 'os/foto/remover':
-      return mapOS(s, a.id, (o) => ({ ...o, fotos: o.fotos.filter((f) => f.id !== a.fotoId) }))
+      return mapOS(s, a.id, (o) => ({ ...o, fotos: o.fotos.filter((f) => f.id !== a.fotoId), historico: [...o.historico, evento(s, a, 'Foto removida')] }))
     case 'os/assinar':
       return mapOS(s, a.id, (o) => ({
         ...o, assinaturas: { ...o.assinaturas, [a.quem]: a.dataUrl ? { dataUrl: a.dataUrl, nome: por(s), em: a.agora } : null },
@@ -192,7 +197,7 @@ export function reduce(s, a) {
       return { ...s, pecas: [...s.pecas, { ...d, id: a.uid }] }
     }
     case 'peca/ajustar': // entrada (+) ou saída (-) manual de estoque
-      return { ...s, pecas: s.pecas.map((x) => (x.id === a.id ? { ...x, qtd: Math.max(0, +(x.qtd + a.delta).toFixed(3)) } : x)) }
+      return { ...s, pecas: s.pecas.map((x) => (x.id === a.id ? { ...x, qtd: Math.max(0, +(x.qtd + a.delta).toFixed(3)), movs: [...(x.movs || []).slice(-49), { em: a.agora, por: por(s), delta: a.delta, motivo: a.motivo || '' }] } : x)) }
     case 'peca/remover':
       return s.os.some((o) => o.pecasUsadas.some((u) => u.pecaId === a.id)) ? s : { ...s, pecas: s.pecas.filter((x) => x.id !== a.id) }
     // ---------- Planos preventivos ----------

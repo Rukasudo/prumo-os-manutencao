@@ -115,6 +115,13 @@ const CORRETIVAS = [
 
 const ISO = (ms) => new Date(ms).toISOString()
 
+export const CONFIG_PADRAO = {
+  horasPlanejadasDia: 20, tarifaHora: 72, horasProdutivasSemana: 30, antecedenciaPreventivaDias: 7,
+  sla: { urgente: { respostaH: 1, solucaoH: 8 }, alta: { respostaH: 4, solucaoH: 24 }, media: { respostaH: 24, solucaoH: 120 }, baixa: { respostaH: 72, solucaoH: 336 } },
+}
+const SESSAO_PADRAO = { papel: 'gestor', nome: 'Marina Alves', tecnicoId: null }
+export { SESSAO_PADRAO }
+
 export function criarEstado(agoraMs = Date.now(), semente = 11) {
   const rnd = prng(semente)
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)]
@@ -252,10 +259,7 @@ export function criarEstado(agoraMs = Date.now(), semente = 11) {
     v: 1,
     meta: { empresa: 'Vale Verde Alimentos', planta: 'Planta Campinas', demonstracao: true, criadoEm: ISO(agoraMs) },
     sessao: { papel: 'gestor', nome: 'Marina Alves', tecnicoId: null },
-    config: {
-      horasPlanejadasDia: 20, tarifaHora: 72, horasProdutivasSemana: 30, antecedenciaPreventivaDias: 7,
-      sla: { urgente: { respostaH: 1, solucaoH: 8 }, alta: { respostaH: 4, solucaoH: 24 }, media: { respostaH: 24, solucaoH: 120 }, baixa: { respostaH: 72, solucaoH: 336 } },
-    },
+    config: CONFIG_PADRAO,
     setores: SETORES, tecnicos: TECNICOS, ativos, pecas, planos, os, seq: { os: 380 + os.length },
   }
 }

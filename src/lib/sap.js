@@ -22,7 +22,7 @@ export const MAPA = [
   ['Chamado do solicitante', 'Aviso de manutenção M2 (QMEL)'],
 ]
 
-const dataSap = (v) => (v ? new Date(typeof v === 'number' ? v : Date.parse(v)).toISOString().slice(0, 10) : null)
+const dataSap = (v) => { const d = v ? new Date(typeof v === 'number' ? v : Date.parse(v)) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : null }
 const limpa = (s, n) => String(s || '').replace(/[\r\n]+/g, ' ').trim().slice(0, n)
 
 // Texto curto de ordem no SAP tem 40 caracteres.

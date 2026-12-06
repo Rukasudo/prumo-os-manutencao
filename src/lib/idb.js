@@ -38,3 +38,35 @@ export async function apagar(chave = 'doc') {
     tx.onerror = () => rej(tx.error)
   })
 }
+
+// Grava e apaga várias chaves numa transação só. entradas: [[chave, valor], ...]
+export async function gravarLote(entradas, apagarChaves = []) {
+  const db = await abre()
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite')
+    const st = tx.objectStore(STORE)
+    for (const [k, v] of entradas) st.put(v, k)
+    for (const k of apagarChaves) st.delete(k)
+    tx.oncomplete = () => res()
+    tx.onerror = () => rej(tx.error)
+  })
+}
+
+// Lê as chaves dadas e devolve { chave: valor }.
+export async function lerChaves(chaves) {
+  const db = await abre()
+  const st = db.transaction(STORE).objectStore(STORE)
+  const pares = await Promise.all(chaves.map((k) => new Promise((res, rej) => { const q = st.get(k); q.onsuccess = () => res([k, q.result]); q.onerror = () => rej(q.error) })))
+  return Object.fromEntries(pares)
+}
+
+// Apaga tudo (restaurar demonstração).
+export async function apagarTudo() {
+  const db = await abre()
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite')
+    tx.objectStore(STORE).clear()
+    tx.oncomplete = () => res()
+    tx.onerror = () => rej(tx.error)
+  })
+}

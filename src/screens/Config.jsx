@@ -4,7 +4,8 @@ import { useMemo, useRef, useState } from 'react'
 import { Download, Upload, FileSpreadsheet, RotateCcw } from 'lucide-react'
 import { version } from '../../package.json'
 import { useStore } from '../lib/store.jsx'
-import { PageHead, Dialogo, Pendencias, Vazio, Tabs } from '../ui/kit.jsx'
+import { PageHead, Dialogo, Pendencias, Vazio, Tabs, Campo } from '../ui/kit.jsx'
+import { hashPin, pinValido } from '../lib/pin.js'
 import { PRIORIDADES, SLA_PADRAO } from '../domain/model.js'
 import { VERSAO_DADOS } from '../domain/reducer.js'
 import { baixar, osParaCsv, validaBackup, tamanhoKB, contaFotos } from '../lib/exportar.js'
@@ -233,6 +234,32 @@ function Dados() {
   )
 }
 
+function Acesso() {
+  const { state, act, avisar } = useStore()
+  const [pin, setPin] = useState('')
+  const [atual, setAtual] = useState('')
+  const [erro, setErro] = useState('')
+  const tem = !!state.config.pinHash
+  const salvar = async () => {
+    if (tem && (await hashPin(atual)) !== state.config.pinHash) return setErro('PIN atual incorreto.')
+    if (!pinValido(pin)) return setErro('Use de 4 a 8 números.')
+    act('config/set', { patch: { pinHash: await hashPin(pin) } }); setPin(''); setAtual(''); setErro(''); avisar('PIN definido')
+  }
+  const tirar = async () => {
+    if ((await hashPin(atual)) !== state.config.pinHash) return setErro('PIN atual incorreto.')
+    act('config/set', { patch: { pinHash: null } }); setAtual(''); setErro(''); avisar('PIN removido')
+  }
+  return (
+    <Secao titulo="Acesso" desc={tem ? 'Trocar de perfil (gestor, técnico, solicitante) pede o PIN.' : 'Sem PIN, qualquer pessoa troca de perfil. Defina um PIN antes de usar de verdade.'}>
+      <div className="stack" style={{ maxWidth: 320 }}>
+        {tem ? <Campo rotulo="PIN atual" htmlFor="pin-a">{(id) => <input id={id} className="input" type="password" inputMode="numeric" maxLength={8} value={atual} onChange={(e) => { setAtual(e.target.value); setErro('') }} />}</Campo> : null}
+        <Campo rotulo={tem ? 'Novo PIN' : 'PIN (4 a 8 números)'} htmlFor="pin-n" erro={erro}>{(id) => <input id={id} className="input" type="password" inputMode="numeric" maxLength={8} value={pin} onChange={(e) => { setPin(e.target.value); setErro('') }} />}</Campo>
+        <div className="row"><button className="btn primary" onClick={salvar} disabled={!pin}>{tem ? 'Trocar PIN' : 'Definir PIN'}</button>{tem ? <button className="btn" onClick={tirar} disabled={!atual}>Remover PIN</button> : null}</div>
+      </div>
+    </Secao>
+  )
+}
+
 function Sobre() {
   return (
     <Secao titulo="Sobre" desc="Versão e créditos.">
@@ -260,10 +287,11 @@ export default function Config() {
   return (
     <div className="page">
       <PageHead titulo="Configurações" />
-      <Tabs itens={[{ id: 'sla', nome: 'Prazos (SLA)' }, { id: 'custos', nome: 'Custos' }, { id: 'dados', nome: 'Dados' }, { id: 'sobre', nome: 'Sobre' }]} valor={aba} onChange={setAba} rotulo="Configurações" />
-      {aba === 'sla' ? <Secao titulo="Prazos por prioridade" desc="Quando uma OS passa a contar como atrasada."><Sla /></Secao> : null}
+      <Tabs itens={[{ id: 'sla', nome: 'Prazos (SLA)' }, { id: 'custos', nome: 'Custos' }, { id: 'dados', nome: 'Dados' }, { id: 'acesso', nome: 'Acesso' }, { id: 'sobre', nome: 'Sobre' }]} valor={aba} onChange={setAba} rotulo="Configurações" />
+      {aba === 'sla' ? <Secao titulo="Prazos por prioridade" desc="Quando uma OS passa a contar como atrasada. Conta em horas corridas, 24 h por dia."><Sla /></Secao> : null}
       {aba === 'custos' ? <Secao titulo="Custos e capacidade" desc="Base do custo das OS, da disponibilidade e das preventivas."><Parametros /></Secao> : null}
       {aba === 'dados' ? <Secao titulo="Dados" desc="Backup e restauração. Tudo fica neste aparelho."><Dados /></Secao> : null}
+      {aba === 'acesso' ? <Acesso /> : null}
       {aba === 'sobre' ? <Sobre /> : null}
     </div>
   )

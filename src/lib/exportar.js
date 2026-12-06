@@ -62,9 +62,14 @@ export function validaBackup(doc) {
   for (const k of LISTAS) if (!Array.isArray(doc[k])) erros.push(`Falta a lista "${k}".`)
   if (!doc.config || typeof doc.config !== 'object') erros.push('Faltam as configurações ("config").')
   if (Array.isArray(doc.os)) {
-    const ruins = doc.os.filter((o) => !o || typeof o.id !== 'string' || !STATUS[o.status] || !Number.isFinite(o.numero)).length
-    if (ruins) erros.push(`${ruins} OS sem id, número ou status válido.`)
+    const ARR = ['checklist', 'historico', 'apontamentos', 'pecasUsadas', 'fotos', 'esperas', 'comentarios']
+    const ruins = doc.os.filter((o) => !o || typeof o.id !== 'string' || !STATUS[o.status] || !Number.isFinite(o.numero) || ARR.some((k) => !Array.isArray(o[k])) || typeof o.assinaturas !== 'object' || !o.assinaturas).length
+    if (ruins) erros.push(`${ruins} OS sem id, número, status ou listas internas válidas.`)
   }
+  for (const k of ['ativos', 'tecnicos', 'setores', 'pecas', 'planos']) {
+    if (Array.isArray(doc[k]) && doc[k].some((x) => !x || typeof x.id !== 'string')) erros.push(`Há itens sem id em "${k}".`)
+  }
+  if (doc.seq == null || !Number.isFinite(doc.seq.os)) erros.push('Falta o contador de OS ("seq").')
   if (erros.length) return { ok: false, erros, resumo: null }
   return {
     ok: true, erros: [],
