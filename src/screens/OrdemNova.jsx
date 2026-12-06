@@ -86,7 +86,7 @@ export default function OrdemNova() {
 
   return (
     <div className="page" style={{ maxWidth: 760 }}>
-      <PageHead titulo={papel === 'solicitante' ? 'Abrir chamado' : 'Nova OS'} sub={papel === 'solicitante' ? 'Três campos bastam: equipamento, o que aconteceu e se a linha parou.' : 'Registre o serviço. O checklist de segurança (LOTO) e o de liberação entram automaticamente.'} />
+      <PageHead titulo={papel === 'solicitante' ? 'Abrir chamado' : 'Nova OS'} sub={papel === 'solicitante' ? 'Equipamento, problema e se a linha parou.' : 'Registre o serviço. O checklist de segurança (LOTO) e o de liberação entram automaticamente.'} />
       <form className="stack" style={{ gap: 18 }} onSubmit={enviar} noValidate>
         <Campo rotulo="Equipamento" erro={erros.ativoId}>
           {(id) => (

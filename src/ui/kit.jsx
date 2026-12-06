@@ -4,15 +4,10 @@ import { X } from 'lucide-react'
 import { STATUS, PRIORIDADES, TIPOS } from '../domain/model.js'
 import { iniciais } from '../lib/format.js'
 
+export const LOGO = '<rect width="32" height="32" rx="9" fill="#0f2f28"/><path d="M11 21V8h5.6a4.4 4.4 0 0 1 0 8.8H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="25" r="2.3" fill="#4ade80"/>'
 export function Marca({ size = 28 }) {
-  // Prumo: um fio de prumo (linha vertical com o peso em losango) dentro de um círculo.
-  return (
-    <svg className="brand-mark" width={size} height={size} viewBox="0 0 28 28" role="img" aria-label="Prumo">
-      <rect width="28" height="28" rx="8" fill="#0d6b57" />
-      <path d="M14 5v9" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M14 14.2 18.2 19 14 23.8 9.8 19z" fill="#fff" />
-    </svg>
-  )
+  // Prumo: um P cujo fio termina no peso do prumo (o ponto verde).
+  return <svg className="brand-mark" width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="Prumo" dangerouslySetInnerHTML={{ __html: LOGO }} />
 }
 
 const TOM_STATUS = { solicitada: 'outline', aberta: '', em_execucao: 'accent', em_espera: 'warning', aguardando_liberacao: 'warning', concluida: 'positive', encerrada: '', cancelada: 'outline' }
@@ -22,7 +17,8 @@ export const TipoTexto = ({ t }) => <span>{TIPOS[t] || t}</span>
 
 // Cada pessoa ganha um tom pálido estável (identidade, não dado).
 const TONS = [[152, 40], [205, 55], [32, 60], [280, 30], [350, 45], [95, 35], [185, 45], [55, 55]]
-export function Avatar({ nome = '', sm = false }) {
+export function Avatar({ nome = '', sm = false, foto = null }) {
+  if (foto) return <img className={`avatar${sm ? ' sm' : ''}`} src={foto} alt="" style={{ objectFit: 'cover' }} />
   let h = 0
   for (const c of nome) h = (h * 31 + c.charCodeAt(0)) >>> 0
   const [hue, sat] = TONS[h % TONS.length]
@@ -71,12 +67,15 @@ export function Vazio({ titulo, children }) {
 }
 
 // Diálogo acessível: foco preso, Esc fecha, no celular vira folha de baixo.
-export function Dialogo({ titulo, onClose, children, rodape, largo = false }) {
+export function Dialogo({ titulo, onClose: aoFechar, children, rodape, largo = false }) {
   const ref = useRef(null)
+  const fecha = useRef(aoFechar)
+  fecha.current = aoFechar
+  const onClose = () => fecha.current()
   useEffect(() => {
     const anterior = document.activeElement
     const el = ref.current
-    el?.querySelector('input, select, textarea, button:not([data-fechar])')?.focus()
+    el?.querySelector('input:not([hidden]), select, textarea, button:not([data-fechar])')?.focus()
     const tecla = (e) => {
       if (e.key === 'Escape') onClose()
       if (e.key === 'Tab') {
@@ -89,7 +88,7 @@ export function Dialogo({ titulo, onClose, children, rodape, largo = false }) {
     }
     document.addEventListener('keydown', tecla)
     return () => { document.removeEventListener('keydown', tecla); anterior?.focus?.() }
-  }, [onClose])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className={`dialog${largo ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={titulo} ref={ref}>

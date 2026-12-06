@@ -6,11 +6,10 @@ import { AlertTriangle, CircleCheck, Plus } from 'lucide-react'
 import { useStore } from '../lib/store.jsx'
 import { PageHead } from '../ui/kit.jsx'
 import { STATUS } from '../domain/model.js'
-import { achado, quadroTurno, filaCritica, comparativo, tomDelta, serieSemanal, rankingParadas, pecasNoMinimo } from '../domain/kpis.js'
+import { achado, quadroTurno, filaCritica, comparativo, tomDelta, serieSemanal, rankingParadas } from '../domain/kpis.js'
 import { dec, int, duracao, hora, sinal } from '../lib/format.js'
 import Quadro from './visao/Quadro.jsx'
 import Fila from './visao/Fila.jsx'
-import Composicao from './visao/Composicao.jsx'
 import Atribuir from './visao/Atribuir.jsx'
 import { Semanal, Ranking } from './visao/Graficos.jsx'
 import '../styles/visao.css'
@@ -73,17 +72,13 @@ export default function Visao() {
     cmp: comparativo(state, { agora, dias: 30 }),
     serie: serieSemanal(state, { agora, semanas: 8 }),
     ranking: rankingParadas(state, { agora, dias: 30, limite: 5 }),
-    pecas: pecasNoMinimo(state),
   }), [state, agora])
   const { atual: i, anterior: ant } = v.cmp
   const pctN = (x) => (x == null ? null : x * 100)
-  // Mesmo recorte do MTBF em indicadores(): corretivas com parada em ativo classe A iniciadas na janela.
-  const criticos = new Set(state.ativos.filter((a) => a.criticidade === 'A').map((a) => a.id))
-  const falhasCrit = state.os.filter((o) => o.tipo === 'corretiva' && o.parada && criticos.has(o.ativoId) && Date.parse(o.parada.inicio) >= i.de && Date.parse(o.parada.inicio) < i.ate).length
 
   return (
     <div className="page vg">
-      <PageHead titulo="Visão geral" sub={<>{state.meta.empresa} · {state.meta.planta} · <span className="num">atualizado às {hora(agora)}</span></>}>
+      <PageHead titulo="Visão geral" sub={<span className="num">Atualizado às {hora(agora)}</span>}>
         <a className="btn" href="#/os/nova"><Plus aria-hidden="true" />Nova OS</a>
       </PageHead>
 
@@ -93,37 +88,31 @@ export default function Visao() {
         <div className="kpi">
           <p className="l">OS abertas</p>
           <p className="v num">{int(i.abertas)}</p>
-          <p className="d num">{plural(v.achado.triagem, 'aguarda', 'aguardam')} triagem</p>
-          <p className="d">retrato de agora</p>
+          <p className="d num">{v.achado.triagem ? `${v.achado.triagem} na triagem` : ' '}</p>
         </div>
         <div className="kpi">
           <p className="l">Atrasadas</p>
           <p className="v num">{int(i.atrasadas)}</p>
-          <p className="d">prazo do SLA vencido</p>
-          <p className="d">retrato de agora</p>
+          <p className="d">&nbsp;</p>
         </div>
         <div className="kpi">
           <p className="l" title="Ativos de criticidade A, sobre as horas programadas de produção">Disponibilidade · 30 dias</p>
           <p className="v num">{i.disponibilidade == null ? '—' : <>{dec(i.disponibilidade * 100, 1)}<small>%</small></>}</p>
-          <p className="d num">{i.disponibilidade == null ? 'nenhum ativo classe A' : `críticos: ${dec(i.horasParada, 1)} h parados`}</p>
           <Delta atual={pctN(i.disponibilidade)} anterior={pctN(ant.disponibilidade)} unidade=" p.p." melhor="alta" />
         </div>
         <div className="kpi">
           <p className="l" title="Tempo médio de reparo das corretivas concluídas (tempo apontado, sem a espera por peça)">MTTR · 30 dias</p>
           <p className="v num">{i.mttr == null ? '—' : <>{dec(i.mttr, 1)}<small>h</small></>}</p>
-          <p className="d num">{i.mttr == null ? 'nenhum reparo concluído' : plural(i.corretivasConcluidas, 'reparo concluído', 'reparos concluídos')}</p>
           <Delta atual={i.mttr} anterior={ant.mttr} unidade=" h" melhor="baixa" />
         </div>
         <div className="kpi">
           <p className="l" title="Tempo médio entre falhas dos ativos críticos: horas operando ÷ falhas com parada">MTBF · 30 dias</p>
           <p className="v num">{i.mtbf == null ? '—' : <>{int(i.mtbf)}<small>h</small></>}</p>
-          <p className="d num">{i.mtbf == null ? 'sem falha nos críticos' : `${plural(falhasCrit, 'falha', 'falhas')} nos críticos`}</p>
           <Delta atual={i.mtbf} anterior={ant.mtbf} casas={0} unidade=" h" melhor="alta" />
         </div>
         <div className="kpi">
           <p className="l" title="Preventivas concluídas ÷ preventivas que venceram no período (PPM)">Preventivas · 30 dias</p>
           <p className="v num">{i.ppm.taxa == null ? '—' : <>{dec(i.ppm.taxa * 100, 0)}<small>%</small></>}</p>
-          <p className="d num">{i.ppm.taxa == null ? 'nenhuma venceu no período' : `${int(i.ppm.feitas)} de ${int(i.ppm.programadas)} · ${dec(i.ppm.taxaNoPrazo * 100, 0)}% no prazo`}</p>
           <Delta atual={pctN(i.ppm.taxa)} anterior={pctN(ant.ppm.taxa)} casas={0} unidade=" p.p." melhor="alta" />
         </div>
       </div>
@@ -138,7 +127,6 @@ export default function Visao() {
         <Ranking ranking={v.ranking} />
       </div>
 
-      <Composicao ind={i} state={state} agora={agora} pecas={v.pecas} />
 
       {acao ? <Atribuir os={acao.os} modo={acao.modo} onClose={() => setAcao(null)} /> : null}
     </div>

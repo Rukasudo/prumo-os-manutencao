@@ -19,7 +19,7 @@ export default function Integracao() {
 
   return (
     <>
-      <PageHead titulo="Integração SAP" sub="Entrega as OS no formato de ordem de manutenção do SAP PM, para o seu time de TI importar." />
+      <PageHead titulo="Integração SAP" sub="OS no formato do SAP PM." />
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="toolbar">
           <Campo rotulo="Centro de planejamento" htmlFor="centro">
@@ -37,10 +37,7 @@ export default function Integracao() {
           <button className="btn" onClick={() => baixar(`prumo-sap-${dia}.json`, json, 'application/json')}><Download size={16} aria-hidden="true" />JSON ({n})</button>
           <button className="btn primary" onClick={() => baixar(`prumo-sap-${dia}.csv`, osParaSapCsv(state, agora, opc), 'text/csv;charset=utf-8')}><Download size={16} aria-hidden="true" />CSV ({n})</button>
         </div>
-        <p className="muted" style={{ margin: '8px 0 0' }}>
-          O Prumo funciona offline e não se conecta ao SAP sozinho. Estes arquivos entram no SAP por importação (LSMW, Excel upload ou um serviço
-          OData do seu time). Os códigos são o padrão do SAP PM; confirme os do seu cliente.
-        </p>
+        <p className="muted" style={{ margin: '8px 0 0' }}>Gera arquivos para importar no SAP. Não há conexão ao vivo. Confirme os códigos com o seu time SAP.</p>
       </div>
       <div className="grid cols-2">
         <section className="card">

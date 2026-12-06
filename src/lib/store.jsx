@@ -7,7 +7,10 @@ import { gerarPreventivas } from '../domain/preventiva.js'
 import { ler, gravar, apagar } from './idb.js'
 
 const Ctx = createContext(null)
+const GravCtx = createContext('salvo')
 export const useStore = () => useContext(Ctx)
+// Estado de gravação fica fora do contexto principal: trocar 'salvando'↔'salvo' não re-renderiza as telas.
+export const useGravacao = () => useContext(GravCtx)
 
 let contador = 0
 export const novoId = () => (globalThis.crypto?.randomUUID?.() ?? `id-${Date.now().toString(36)}-${(contador++).toString(36)}-${Math.random().toString(36).slice(2, 8)}`)
@@ -41,18 +44,18 @@ export function StoreProvider({ children }) {
     return () => { vivo = false }
   }, [])
 
-  // Relógio de 30 s (cronômetros, atrasos). Pausa com a aba escondida.
+  // Relógio de 60 s (cronômetros, atrasos). Pausa com a aba escondida.
   useEffect(() => {
-    const t = setInterval(() => { if (!document.hidden) setAgora(Date.now()) }, 30000)
+    const t = setInterval(() => { if (!document.hidden) setAgora(Date.now()) }, 60000)
     return () => clearInterval(t)
   }, [])
 
-  // Grava 400 ms depois da última mudança.
+  // Grava 600 ms depois da última mudança.
   useEffect(() => {
     if (!pronto || !state) return
-    setGravacao('salvando')
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => { gravar(state).then(() => setGravacao('salvo')).catch(() => setGravacao('erro')) }, 400)
+    setGravacao((g) => (g === 'salvando' ? g : 'salvando'))
+    timer.current = setTimeout(() => { gravar(state).then(() => setGravacao('salvo')).catch(() => setGravacao('erro')) }, 600)
     return () => clearTimeout(timer.current)
   }, [state, pronto])
 
@@ -76,9 +79,9 @@ export function StoreProvider({ children }) {
     dispatch({ type: 'dados/substituir', estado: s })
   }, [])
 
-  const value = useMemo(() => ({ state, act, agora, avisos, avisar, gravacao, resetar, pronto }), [state, act, agora, avisos, avisar, gravacao, resetar, pronto])
+  const value = useMemo(() => ({ state, act, agora, avisos, avisar, resetar, pronto }), [state, act, agora, avisos, avisar, resetar, pronto])
   if (!pronto || !state) return <div className="boot" role="status">Carregando…</div>
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={value}><GravCtx.Provider value={gravacao}>{children}</GravCtx.Provider></Ctx.Provider>
 }
 
 // Atalhos de leitura usados por várias telas.

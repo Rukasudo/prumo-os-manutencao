@@ -255,3 +255,17 @@ table.t { width: 100%; border-collapse: collapse; }
   table.t td .two b { white-space: normal; overflow: visible; text-overflow: clip; }
   table.t td, table.t th { padding-left: 8px; padding-right: 8px; }
 }
+
+/* Sino de notificações e perfil */
+.dot.neg { background: var(--negative); } .dot.info { background: var(--accent); }
+.who { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.who:hover { background: rgba(0,0,0,.05); }
+.who > div { min-width: 0; } .who b, .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+img.avatar { border-radius: 50%; width: 32px; height: 32px; } img.avatar.sm { width: 24px; height: 24px; }
+.topbar .bell { position: relative; margin-left: auto; }
+.bell .btn { position: relative; width: 34px; padding: 0; justify-content: center; }
+.bell-n { position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; border-radius: 8px; background: var(--negative); color: #fff; font: 600 10px/16px var(--font); text-align: center; padding: 0 4px; }
+.bell-pop { position: absolute; right: 0; top: 40px; width: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.14); padding: 4px; z-index: 30; }
+.bell-pop a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; font-size: 13px; color: var(--ink); }
+.bell-pop a:hover { background: var(--frame); }
+.bell-vazio { margin: 0; padding: 12px; color: var(--muted); font-size: 13px; }

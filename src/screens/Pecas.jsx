@@ -41,7 +41,7 @@ export default function Pecas() {
 
   return (
     <div className="page at-page">
-      <PageHead titulo="Peças" sub={`${int(ordenadas.length)} itens no almoxarifado · baixa automática quando a peça é aplicada na OS`}>
+      <PageHead titulo="Peças" sub={`${int(ordenadas.length)} itens`}>
         {gestor ? <button type="button" className="btn primary" onClick={() => setDlg({ tipo: 'peca', peca: null })}><Plus aria-hidden="true" />Nova peça</button> : null}
       </PageHead>
 

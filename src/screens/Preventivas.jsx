@@ -44,7 +44,7 @@ export default function Preventivas() {
 
   return (
     <div className="page at-page">
-      <PageHead titulo="Preventivas" sub={`${int(state.planos.length)} planos · OS geradas sozinhas ${antecedencia} dias antes do vencimento`}>
+      <PageHead titulo="Preventivas" sub={`${int(state.planos.length)} planos`}>
         {gestor ? <button type="button" className="btn primary" onClick={() => setDlg({ plano: null })}><Plus aria-hidden="true" />Novo plano</button> : null}
       </PageHead>
 

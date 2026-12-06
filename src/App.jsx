@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { LayoutDashboard, ClipboardList, Boxes, CalendarClock, Package, Users, Settings, Plug, Wrench, PlusCircle, Menu, Search, Inbox, X } from 'lucide-react'
-import { useStore } from './lib/store.jsx'
+import { LayoutDashboard, ClipboardList, Boxes, CalendarClock, Package, Users, Settings, Plug, Wrench, PlusCircle, Menu, Search, Inbox, X, Bell, Camera } from 'lucide-react'
+import { useStore, useGravacao } from './lib/store.jsx'
+import { avisos as calcAvisos } from './domain/avisos.js'
+import { reduzirImagem } from './lib/imagem.js'
 import { useRota, casa, ir } from './lib/router.js'
 import { PAPEIS } from './domain/model.js'
-import { Marca, Avatar } from './ui/kit.jsx'
+import { Marca, Avatar, Dialogo, Campo } from './ui/kit.jsx'
 
-const tela = (f) => lazy(f)
+const carregadores = []
+const tela = (f) => { carregadores.push(f); return lazy(f) }
 const Visao = tela(() => import('./screens/Visao.jsx'))
 const MinhasOS = tela(() => import('./screens/MinhasOS.jsx'))
 const OrdensLista = tela(() => import('./screens/OrdensLista.jsx'))
@@ -56,14 +59,16 @@ function contagens(state) {
 }
 
 function Menu_({ aberto, fechar }) {
-  const { state, act, gravacao } = useStore()
+  const { state } = useStore()
+  const gravacao = useGravacao()
+  const [perfil, setPerfil] = useState(false)
   const { path } = useRota()
   const papel = state.sessao.papel
   const cont = contagens(state)
   const ativo = (p) => (p === '/' ? path === '/' : p === '/os' ? path === '/os' || (path.startsWith('/os/') && path !== '/os/nova') : path === p || path.startsWith(p + '/'))
   return (
     <aside className="sidebar" aria-label="Navegação principal">
-      <div className="brand"><Marca /><div><b>Prumo</b><span>Ordens de serviço</span></div>
+      <div className="brand"><Marca /><div><b>Prumo</b></div>
         <button className="btn ghost sm menu-btn" style={{ marginLeft: 'auto' }} onClick={fechar} aria-label="Fechar menu"><X /></button>
       </div>
       <div className="scope"><b>{state.meta.empresa}</b><span>{state.meta.planta}</span></div>
@@ -81,24 +86,78 @@ function Menu_({ aberto, fechar }) {
         ))}
       </nav>
       <div className="sidebar-foot">
-        <label className="label" htmlFor="perfil" style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 400 }}>Ver como (demonstração)</label>
-        <select id="perfil" className="select" value={papel} onChange={(e) => {
-          const novo = e.target.value
-          const nomes = { gestor: 'Marina Alves', tecnico: state.tecnicos[0].nome, solicitante: 'Bruno Teixeira' }
-          act('sessao/set', { patch: { papel: novo, nome: nomes[novo], tecnicoId: novo === 'tecnico' ? state.tecnicos[0].id : null } })
-          ir(INICIO[novo]); fechar()
-        }}>
-          {Object.entries(PAPEIS).map(([k, v]) => <option key={k} value={k}>{v.nome}</option>)}
-        </select>
-        {papel === 'tecnico' ? (
-          <select className="select" aria-label="Técnico" value={state.sessao.tecnicoId || ''} onChange={(e) => { const t = state.tecnicos.find((x) => x.id === e.target.value); act('sessao/set', { patch: { tecnicoId: t.id, nome: t.nome } }) }}>
-            {state.tecnicos.filter((t) => t.ativo !== false).map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
-          </select>
-        ) : null}
-        <div className="who"><Avatar nome={state.sessao.nome} /><div><b>{state.sessao.nome}</b><span>{PAPEIS[papel].curto}</span></div></div>
-        <div className="status-chip" role="status"><i className={`dot ${gravacao === 'erro' ? 'bad' : gravacao === 'salvando' ? 'warn' : 'ok'}`} />{gravacao === 'erro' ? 'Sem gravar no aparelho' : gravacao === 'salvando' ? 'Salvando…' : 'Salvo neste aparelho'}</div>
+        <button type="button" className="who" onClick={() => setPerfil(true)} aria-label="Editar perfil">
+          <Avatar nome={state.sessao.nome} foto={state.sessao.foto} />
+          <div><b>{state.sessao.nome}</b><span>{state.sessao.cargo || PAPEIS[papel].curto}</span></div>
+          <i className={`dot ${gravacao === 'erro' ? 'bad' : gravacao === 'salvando' ? 'warn' : 'ok'}`} title={gravacao === 'erro' ? 'Sem gravar no aparelho' : gravacao === 'salvando' ? 'Salvando…' : 'Salvo neste aparelho'} style={{ marginLeft: 'auto' }} />
+        </button>
       </div>
+      {perfil ? <Perfil fechar={() => { setPerfil(false); fechar() }} /> : null}
     </aside>
+  )
+}
+
+function Perfil({ fechar }) {
+  const { state, act } = useStore()
+  const s = state.sessao
+  const [nome, setNome] = useState(s.nome)
+  const [cargo, setCargo] = useState(s.cargo || '')
+  const [foto, setFoto] = useState(s.foto || null)
+  const [papel, setPapel] = useState(s.papel)
+  const [tec, setTec] = useState(s.tecnicoId || state.tecnicos[0]?.id)
+  const nomes = { gestor: 'Marina Alves', tecnico: state.tecnicos.find((x) => x.id === tec)?.nome, solicitante: 'Bruno Teixeira' }
+  const salvar = () => {
+    const mudouPapel = papel !== s.papel
+    act('sessao/set', { patch: { nome: nome.trim() || s.nome, cargo: cargo.trim(), foto, papel, tecnicoId: papel === 'tecnico' ? tec : null } })
+    if (mudouPapel) ir(INICIO[papel])
+    fechar()
+  }
+  return (
+    <Dialogo titulo="Seu perfil" onClose={fechar} rodape={<><button className="btn" onClick={fechar}>Cancelar</button><button className="btn primary" onClick={salvar} disabled={!nome.trim()}>Salvar</button></>}>
+      <div className="stack">
+        <div className="row" style={{ gap: 12 }}>
+          <Avatar nome={nome || s.nome} foto={foto} />
+          <label className="btn sm"><Camera aria-hidden="true" />Foto<input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) setFoto(await reduzirImagem(f, 160, 0.8).catch(() => foto)) }} /></label>
+          {foto ? <button className="btn ghost sm" onClick={() => setFoto(null)}>Remover</button> : null}
+        </div>
+        <Campo rotulo="Nome" htmlFor="pf-nome">{(id) => <input id={id} className="input" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} />}</Campo>
+        <Campo rotulo="Cargo" htmlFor="pf-cargo">{(id) => <input id={id} className="input" value={cargo} onChange={(e) => setCargo(e.target.value)} maxLength={60} placeholder={PAPEIS[papel].curto} />}</Campo>
+        <Campo rotulo="Ver o sistema como" htmlFor="pf-papel" dica="Demonstração: troca o que cada perfil enxerga.">
+          {(id) => <select id={id} className="select" value={papel} onChange={(e) => { setPapel(e.target.value); setNome(nomes[e.target.value] || nome) }}>{Object.entries(PAPEIS).map(([k, v]) => <option key={k} value={k}>{v.nome}</option>)}</select>}
+        </Campo>
+        {papel === 'tecnico' ? (
+          <Campo rotulo="Técnico" htmlFor="pf-tec">{(id) => <select id={id} className="select" value={tec} onChange={(e) => { setTec(e.target.value); setNome(state.tecnicos.find((x) => x.id === e.target.value)?.nome || nome) }}>{state.tecnicos.filter((t) => t.ativo !== false).map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}</select>}</Campo>
+        ) : null}
+      </div>
+    </Dialogo>
+  )
+}
+
+function Sino() {
+  const { state, agora } = useStore()
+  const [aberto, setAberto] = useState(false)
+  const ref = useRef(null)
+  const lista = calcAvisos(state, agora)
+  useEffect(() => {
+    if (!aberto) return
+    const fora = (e) => { if (!ref.current?.contains(e.target)) setAberto(false) }
+    const esc = (e) => { if (e.key === 'Escape') setAberto(false) }
+    document.addEventListener('mousedown', fora); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc) }
+  }, [aberto])
+  return (
+    <div className="bell" ref={ref}>
+      <button type="button" className="btn ghost sm" aria-label={`Notificações${lista.length ? `, ${lista.length}` : ''}`} aria-expanded={aberto} onClick={() => setAberto((v) => !v)}>
+        <Bell aria-hidden="true" />{lista.length ? <span className="bell-n">{lista.length}</span> : null}
+      </button>
+      {aberto ? (
+        <div className="bell-pop" role="dialog" aria-label="Notificações">
+          {lista.length === 0 ? <p className="bell-vazio">Tudo em dia.</p> : lista.map((a) => (
+            <a key={a.id} href={`#${a.href}`} onClick={() => setAberto(false)}><i className={`dot ${a.tom}`} />{a.texto}</a>
+          ))}
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -137,6 +196,9 @@ function BottomNav({ papel, cont }) {
   )
 }
 
+// Depois do primeiro desenho, baixa as outras telas em segundo plano: sem o "Carregando…" ao trocar de tela.
+const ocioso = window.requestIdleCallback || ((f) => setTimeout(f, 800))
+
 export default function App() {
   const { state } = useStore()
   const { path } = useRota()
@@ -145,6 +207,7 @@ export default function App() {
   const achada = ROTAS.map(([p, C]) => [casa(p, path), C]).find(([m]) => m)
   const Tela = achada?.[1]
   const sheet = useRef(null)
+  useEffect(() => { ocioso(() => carregadores.forEach((c) => c())) }, [])
   useEffect(() => { sheet.current?.scrollTo?.(0, 0) }, [path])
   // Perfis que não têm a tela inicial caem na deles.
   useEffect(() => { if (path === '/' && papel !== 'gestor') ir(INICIO[papel]) }, [path, papel])
@@ -155,7 +218,7 @@ export default function App() {
       <header className="topbar">
         <button className="btn ghost sm menu-btn" onClick={() => setMenu(true)} aria-label="Abrir menu"><Menu /></button>
         <Busca />
-        <span className="status-chip hide-sm"><i className="dot ok" />Funciona offline</span>
+        <Sino />
       </header>
       <main className="sheet" ref={sheet} id="conteudo">
         <Suspense fallback={<div className="page" role="status">Carregando…</div>}>

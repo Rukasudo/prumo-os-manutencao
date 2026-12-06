@@ -62,7 +62,7 @@ export default function OrdensLista() {
     <div className="page">
       <PageHead
         titulo={titulo}
-        sub={papel === 'solicitante' ? 'Acompanhe os chamados que você abriu e libere o equipamento depois do serviço.' : filtroAtivo ? `Filtrado por ${filtroAtivo.tag} · ${filtroAtivo.nome}` : `${state.meta.planta} · ${int(contar('abertas'))} abertas, ${int(contar('atrasadas'))} atrasadas`}
+        sub={papel === 'solicitante' ? 'Seus chamados.' : filtroAtivo ? `Filtrado por ${filtroAtivo.tag} · ${filtroAtivo.nome}` : `${state.meta.planta} · ${int(contar('abertas'))} abertas, ${int(contar('atrasadas'))} atrasadas`}
       >
         <a className="btn primary" href="#/os/nova"><Plus aria-hidden="true" />{papel === 'solicitante' ? 'Abrir chamado' : 'Nova OS'}</a>
       </PageHead>
